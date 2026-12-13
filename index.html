@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IN STOCK | متجر الشحن</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="bg-icons">
+        <i class="fas fa-gamepad" style="left: 10%; animation-duration: 15s;"></i>
+        <i class="fas fa-ghost" style="left: 30%; animation-duration: 20s; animation-delay: 2s;"></i>
+        <i class="fas fa-bolt" style="left: 70%; animation-duration: 18s; animation-delay: 1s;"></i>
+        <i class="fas fa-headset" style="left: 50%; animation-duration: 25s; animation-delay: 5s;"></i>
+        <i class="fas fa-gamepad" style="left: 20%; animation-duration: 15s;"></i>
+        <i class="fas fa-ghost" style="left: 40%; animation-duration: 20s; animation-delay: 2s;"></i>
+        <i class="fas fa-bolt" style="left: 80%; animation-duration: 18s; animation-delay: 1s;"></i>
+        <i class="fas fa-headset" style="left: 60%; animation-duration: 25s; animation-delay: 5s;"></i>
+        <i class="fas fa-gamepad" style="left: 40%; animation-duration: 15s;"></i>
+        <i class="fas fa-ghost" style="left: 50%; animation-duration: 20s; animation-delay: 2s;"></i>
+        <i class="fas fa-bolt" style="left: 60%; animation-duration: 18s; animation-delay: 1s;"></i>
+        <i class="fas fa-headset" style="left: 50%; animation-duration: 25s; animation-delay: 5s;"></i>
+    </div>
+
+    <header>
+        <div class="logo">IN <span>STOCK</span></div>
+    </header>
+
+    <main class="container" id="main-content">
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>جاري تحديث الأسعار...</p>
+        </div>
+    </main>
+
+    <div id="purchase-modal" class="modal">
+        <div class="modal-content fade-in">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
