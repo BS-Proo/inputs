@@ -1,47 +1,211 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>IN STOCK | متجر الشحن</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام الحسابات اليومية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17324d;--mut:#6b7c8d;--line:#dde3ea;--inv:#c2410c;--dep:#0f766e;--ret:#4f46e5;--bal:#17324d}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:var(--ink);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:20px;font-weight:800}
+#status{font-size:13px;opacity:.85}
+main{max-width:1280px;margin:auto;padding:18px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{margin:0 0 12px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-inline-start:5px solid var(--c)}
+.kpi small{color:var(--mut)}.kpi b{display:block;font-size:22px;margin-top:2px}
+.kpi.main{background:var(--bal);color:#fff}.kpi.main small{color:#c8d6e3}
+.grid2{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea,button{font:inherit}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+:focus-visible{outline:2px solid var(--dep);outline-offset:1px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg label{margin:0;border:1px solid var(--line);border-radius:7px;text-align:center;padding:8px 4px;cursor:pointer;color:var(--ink);font-weight:600}
+.seg input{display:none}
+.seg input:checked+span{color:#fff}
+.seg label:has(input:checked){background:var(--c);color:#fff;border-color:var(--c)}
+button{border:0;border-radius:7px;padding:9px 14px;cursor:pointer;font-weight:600;background:var(--ink);color:#fff}
+button.sec{background:#e4e9ef;color:var(--ink)}button.del{background:none;color:#b91c1c;padding:4px 8px}button.ed{background:none;color:var(--ink);padding:4px 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:130px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f5f7f9;color:var(--mut);font-weight:600;position:sticky;top:0}
+td.n{font-variant-numeric:tabular-nums;font-weight:600}
+.tag{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}
+tfoot td{font-weight:800;background:#f5f7f9}
+.day{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.day div{background:#f5f7f9;border-radius:8px;padding:10px}.day small{color:var(--mut);display:block}.day b{font-size:18px}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:9}
+@media print{header button,.noprint{display:none}}
+</style>
 </head>
 <body>
+<header>
+  <h1>نظام الحسابات اليومية</h1>
+  <div><span id="status">جاري التحميل…</span> <button class="sec" onclick="load()">تحديث</button></div>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
 
-    <div class="bg-icons">
-        <i class="fas fa-gamepad" style="left: 10%; animation-duration: 15s;"></i>
-        <i class="fas fa-ghost" style="left: 30%; animation-duration: 20s; animation-delay: 2s;"></i>
-        <i class="fas fa-bolt" style="left: 70%; animation-duration: 18s; animation-delay: 1s;"></i>
-        <i class="fas fa-headset" style="left: 50%; animation-duration: 25s; animation-delay: 5s;"></i>
-        <i class="fas fa-gamepad" style="left: 20%; animation-duration: 15s;"></i>
-        <i class="fas fa-ghost" style="left: 40%; animation-duration: 20s; animation-delay: 2s;"></i>
-        <i class="fas fa-bolt" style="left: 80%; animation-duration: 18s; animation-delay: 1s;"></i>
-        <i class="fas fa-headset" style="left: 60%; animation-duration: 25s; animation-delay: 5s;"></i>
-        <i class="fas fa-gamepad" style="left: 40%; animation-duration: 15s;"></i>
-        <i class="fas fa-ghost" style="left: 50%; animation-duration: 20s; animation-delay: 2s;"></i>
-        <i class="fas fa-bolt" style="left: 60%; animation-duration: 18s; animation-delay: 1s;"></i>
-        <i class="fas fa-headset" style="left: 50%; animation-duration: 25s; animation-delay: 5s;"></i>
+  <section class="card">
+    <h2>رصيد أول المدة</h2>
+    <div class="row">
+      <div><label>المبلغ</label><input type="number" step="0.01" id="opAmt"></div>
+      <div><label>بداية الفترة</label><input type="date" id="opDate"></div>
+      <div><button onclick="saveOpening()">حفظ الرصيد</button></div>
     </div>
+  </section>
 
-    <header>
-        <div class="logo">IN <span>STOCK</span></div>
-    </header>
+  <div class="grid2">
+    <section class="card">
+      <h2 id="formTitle">إضافة عملية</h2>
+      <div class="seg" id="seg">
+        <label style="--c:var(--inv)"><input type="radio" name="type" value="فاتورة وارد" checked><span>فاتورة وارد</span></label>
+        <label style="--c:var(--dep)"><input type="radio" name="type" value="إيداع"><span>إيداع</span></label>
+        <label style="--c:var(--ret)"><input type="radio" name="type" value="مرتجع"><span>مرتجع</span></label>
+      </div>
+      <label>التاريخ</label><input type="date" id="fDate">
+      <label>الطرف / المورد</label><input id="fParty" list="parties" placeholder="اسم المورد أو البنك">
+      <datalist id="parties"></datalist>
+      <label>رقم المستند</label><input id="fDoc">
+      <label>المبلغ</label><input type="number" step="0.01" min="0" id="fAmt">
+      <label>ملاحظات</label><textarea id="fNote" rows="2"></textarea>
+      <div class="row" style="margin-top:12px"><button id="saveBtn" onclick="saveTx()">حفظ</button><button class="sec" onclick="resetForm()">جديد</button></div>
+    </section>
 
-    <main class="container" id="main-content">
-        <div class="loading">
-            <div class="spinner"></div>
-            <p>جاري تحديث الأسعار...</p>
-        </div>
-    </main>
+    <section class="card">
+      <h2>مراجعة اليوم</h2>
+      <div class="row"><div><label>اختر اليوم</label><input type="date" id="dayPick"></div>
+      <div><button class="sec" onclick="shiftDay(-1)">اليوم السابق</button></div><div><button class="sec" onclick="shiftDay(1)">اليوم التالي</button></div></div>
+      <div class="day" id="dayBox"></div>
+      <div class="tbl" id="dayTbl" style="margin-top:12px"></div>
+    </section>
+  </div>
 
-    <div id="purchase-modal" class="modal">
-        <div class="modal-content fade-in">
-            <span class="close-btn" onclick="closeModal()">&times;</span>
-            <div id="modal-body"></div>
-        </div>
+  <section class="card"><h2>الحركة اليومية والرصيد التراكمي</h2><div style="height:280px"><canvas id="chart"></canvas></div></section>
+
+  <section class="card">
+    <h2>سجل العمليات</h2>
+    <div class="row noprint">
+      <div><label>من</label><input type="date" id="fFrom"></div>
+      <div><label>إلى</label><input type="date" id="fTo"></div>
+      <div><label>النوع</label><select id="fType"><option value="">الكل</option><option>فاتورة وارد</option><option>إيداع</option><option>مرتجع</option></select></div>
+      <div><label>بحث</label><input id="fSearch" placeholder="طرف / مستند / ملاحظة"></div>
+      <div><button class="sec" onclick="exportXlsx()">تصدير Excel</button></div>
+      <div><button class="sec" onclick="print()">طباعة</button></div>
     </div>
+    <div class="tbl" id="list" style="margin-top:12px"></div>
+  </section>
+</main>
+<div id="toast"></div>
 
-    <script src="main.js"></script>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzT4JEZd7der_8bm3r_bxb5JXetxK28HaoZHJSFl_XAnj1QyVRFaOluXD5hK0mHUgblRQ/exec';
+const COL={'فاتورة وارد':'var(--inv)','إيداع':'var(--dep)','مرتجع':'var(--ret)'};
+// الرصيد المستحق = أول المدة + فواتير الوارد − الإيداعات − المرتجعات
+const SIGN={'فاتورة وارد':1,'إيداع':-1,'مرتجع':-1};
+let S={tx:[],opening:{amount:0,date:today()},editing:null},chart;
+const $=id=>document.getElementById(id);
+function today(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+const money=n=>Number(n||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
+function status(m){$('status').textContent=m}
+
+async function call(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  const j=await r.json(); if(!j.ok) throw new Error(j.error||'خطأ'); return j;
+}
+async function load(){
+  status('جاري التحميل…');
+  try{
+    const j=await (await fetch(API)).json();
+    if(!j.ok) throw new Error(j.error);
+    S.tx=j.tx; S.opening=j.opening; status('متصل بـ Google Sheets ✓');
+  }catch(e){status('تعذر الاتصال: '+e.message)}
+  $('opAmt').value=S.opening.amount; $('opDate').value=S.opening.date;
+  render();
+}
+async function saveOpening(){
+  try{await call({action:'opening',amount:+$('opAmt').value||0,date:$('opDate').value||today()});toast('تم حفظ رصيد أول المدة');load()}catch(e){toast(e.message)}
+}
+function resetForm(){S.editing=null;$('formTitle').textContent='إضافة عملية';['fParty','fDoc','fAmt','fNote'].forEach(i=>$(i).value='');$('fDate').value=$('dayPick').value||today();$('saveBtn').textContent='حفظ'}
+async function saveTx(){
+  const x={id:S.editing||String(Date.now()),date:$('fDate').value,type:document.querySelector('[name=type]:checked').value,party:$('fParty').value.trim(),doc:$('fDoc').value.trim(),amount:+$('fAmt').value,note:$('fNote').value.trim()};
+  if(!x.date||!(x.amount>0)){toast('أدخل التاريخ ومبلغًا أكبر من صفر');return}
+  $('saveBtn').disabled=true;
+  try{await call({action:S.editing?'update':'add',tx:x});toast(S.editing?'تم تعديل العملية':'تمت إضافة العملية');$('dayPick').value=x.date;resetForm();await load()}
+  catch(e){toast('فشل الحفظ: '+e.message)}
+  $('saveBtn').disabled=false;
+}
+function edit(id){
+  const x=S.tx.find(t=>t.id===id);if(!x)return;S.editing=id;
+  document.querySelector(`[name=type][value="${x.type}"]`).checked=true;
+  $('fDate').value=x.date;$('fParty').value=x.party;$('fDoc').value=x.doc;$('fAmt').value=x.amount;$('fNote').value=x.note;
+  $('formTitle').textContent='تعديل عملية';$('saveBtn').textContent='حفظ التعديل';scrollTo({top:0,behavior:'smooth'});
+}
+async function del(id){
+  if(!confirm('حذف هذه العملية نهائيًا؟'))return;
+  try{await call({action:'delete',id});toast('تم الحذف');load()}catch(e){toast(e.message)}
+}
+const sum=(arr,t)=>arr.filter(x=>x.type===t).reduce((a,x)=>a+x.amount,0);
+const net=arr=>arr.reduce((a,x)=>a+SIGN[x.type]*x.amount,0);
+const rowHtml=x=>`<tr><td>${x.date}</td><td><span class="tag" style="background:${COL[x.type]}">${x.type}</span></td><td>${esc(x.party)}</td><td>${esc(x.doc)}</td><td class="n">${money(x.amount)}</td><td>${esc(x.note)}</td><td class="noprint"><button class="ed" onclick="edit('${x.id}')">تعديل</button><button class="del" onclick="del('${x.id}')">حذف</button></td></tr>`;
+const head='<tr><th>التاريخ</th><th>النوع</th><th>الطرف</th><th>المستند</th><th>المبلغ</th><th>ملاحظات</th><th class="noprint"></th></tr>';
+
+function render(){
+  const all=S.tx, op=+S.opening.amount||0;
+  const inv=sum(all,'فاتورة وارد'),dep=sum(all,'إيداع'),ret=sum(all,'مرتجع');
+  const k=(l,v,c,cls='')=>`<div class="kpi ${cls}" style="--c:${c}"><small>${l}</small><b>${money(v)}</b></div>`;
+  $('kpis').innerHTML=k('رصيد أول المدة',op,'#6b7c8d')+k('إجمالي فواتير الوارد',inv,'#c2410c')+k('إجمالي الإيداعات',dep,'#0f766e')+k('إجمالي المرتجعات',ret,'#4f46e5')+k('الرصيد الحالي (المتبقي)',op+inv-dep-ret,'#fff','main');
+  $('parties').innerHTML=[...new Set(all.map(x=>x.party).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join('');
+  renderDay();renderList();renderChart();
+}
+function renderDay(){
+  const d=$('dayPick').value||today();$('dayPick').value=d;
+  const before=S.tx.filter(x=>x.date<d),day=S.tx.filter(x=>x.date===d);
+  const open=(+S.opening.amount||0)+net(before),close=open+net(day);
+  const c=(l,v)=>`<div><small>${l}</small><b>${money(v)}</b></div>`;
+  $('dayBox').innerHTML=c('رصيد أول اليوم',open)+c('فواتير',sum(day,'فاتورة وارد'))+c('إيداعات',sum(day,'إيداع'))+c('مرتجعات',sum(day,'مرتجع'))+c('رصيد آخر اليوم',close);
+  $('dayTbl').innerHTML=day.length?`<table><thead>${head}</thead><tbody>${day.map(rowHtml).join('')}</tbody></table>`:'<div class="empty">لا توجد عمليات في هذا اليوم. سجّل أول عملية من النموذج.</div>';
+}
+function filtered(){
+  const f=$('fFrom').value,t=$('fTo').value,ty=$('fType').value,q=$('fSearch').value.trim().toLowerCase();
+  return S.tx.filter(x=>(!f||x.date>=f)&&(!t||x.date<=t)&&(!ty||x.type===ty)&&(!q||[x.party,x.doc,x.note].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+}
+function renderList(){
+  const r=filtered();
+  if(!r.length){$('list').innerHTML='<div class="empty">لا توجد نتائج.</div>';return}
+  const tot=t=>money(sum(r,t));
+  $('list').innerHTML=`<table><thead>${head}</thead><tbody>${r.map(rowHtml).join('')}</tbody><tfoot><tr><td colspan="7">فواتير: ${tot('فاتورة وارد')} — إيداعات: ${tot('إيداع')} — مرتجعات: ${tot('مرتجع')} — الصافي: ${money(net(r))}</td></tr></tfoot></table>`;
+}
+function renderChart(){
+  const dates=[...new Set(S.tx.map(x=>x.date))].sort();
+  let run=+S.opening.amount||0;
+  const bal=dates.map(d=>(run+=net(S.tx.filter(x=>x.date===d)),run));
+  const ds=(t,c)=>({type:'bar',label:t,backgroundColor:c,data:dates.map(d=>sum(S.tx.filter(x=>x.date===d),t))});
+  chart&&chart.destroy();
+  chart=new Chart($('chart'),{data:{labels:dates,datasets:[ds('فاتورة وارد','#c2410c'),ds('إيداع','#0f766e'),ds('مرتجع','#4f46e5'),{type:'line',label:'الرصيد التراكمي',data:bal,borderColor:'#17324d',tension:.25}]},options:{responsive:true,maintainAspectRatio:false,font:{family:'Cairo'}}});
+}
+function shiftDay(n){const d=new Date($('dayPick').value||today());d.setDate(d.getDate()+n);$('dayPick').value=d.toISOString().slice(0,10);renderDay()}
+function exportXlsx(){
+  const rows=filtered().map(x=>({التاريخ:x.date,النوع:x.type,الطرف:x.party,المستند:x.doc,المبلغ:x.amount,ملاحظات:x.note}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'العمليات');XLSX.writeFile(wb,'العمليات.xlsx');
+}
+['fFrom','fTo','fType','fSearch'].forEach(i=>$(i).addEventListener('input',renderList));
+$('dayPick').addEventListener('change',()=>{renderDay();$('fDate').value=$('dayPick').value});
+$('dayPick').value=today();$('fDate').value=today();
+load();
+</script>
 </body>
 </html>
